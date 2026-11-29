@@ -1,0 +1,37 @@
+/* Évite les problèmes de taille avec les marges et les bordures */
+* { box-sizing: border-box; }
+
+/* Style général de la page */
+body { margin: 0; font-family: system-ui, sans-serif; color: #222; background: #f5f6f8; }
+
+/* ----- Structure globale : menu à gauche + contenu à droite ----- */
+.app { display: flex; min-height: 100vh; }
+
+/* ----- Menu latéral ----- */
+.sidebar { width: 220px; background: #1f3a2e; padding: 20px 0; display: flex; flex-direction: column; }
+.lien { color: #cfe3d8; text-decoration: none; padding: 12px 24px; }
+.lien:hover { background: #2c5242; }          /* au survol de la souris */
+.lien.actif { background: #3d7a5f; color: white; } /* page en cours */
+
+/* ----- Zone principale ----- */
+.main { flex: 1; display: flex; flex-direction: column; }
+.header { background: white; display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; border-bottom: 1px solid #ddd; }
+.header h1 { margin: 0; font-size: 20px; letter-spacing: 2px; }
+.content { padding: 24px; }
+
+/* ----- Page Tournées : tableau (2/3) + carte (1/3) ----- */
+.deux-colonnes { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+.carte-box { background: white; padding: 12px; border-radius: 8px; }
+
+/* ----- Tableaux ----- */
+.tableau { width: 100%; border-collapse: collapse; background: white; }
+.tableau th, .tableau td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #eee; }
+.tableau th { background: #f0f2f4; }
+
+/* ----- Tableau de bord : cartes de chiffres ----- */
+.cartes { display: flex; gap: 16px; }
+.carte { background: white; padding: 20px; border-radius: 8px; flex: 1; display: flex; flex-direction: column; }
+.carte strong { font-size: 32px; }
+
+/* ----- Bouton ----- */
+.bouton { background: #3d7a5f; color: white; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; margin-bottom: 12px; }
