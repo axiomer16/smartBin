@@ -10,6 +10,19 @@ Projet d'école d'ingénieur visant à optimiser les tournées de collecte des d
 
 ---
 
+## Comptes de test (API / React)
+
+Initialisés automatiquement au démarrage du serveur (`cargo run -- serve --port 8081`) :
+
+| Utilisateur | Mot de passe | Rôle | Camion associé |
+| :--- | :--- | :--- | :--- |
+| `admin` | `admin123` | `admin` | *(aucun)* |
+| `chauffeur1` | `driver123` | `driver` | `CAMION-01` |
+
+> **Note** : Ces identifiants sont destinés uniquement à l'environnement de développement et de démonstration.
+
+---
+
 ## Suivi d'avancement du projet
 
 ### Activité 1 & 2 : Capteurs IoT & Base de données

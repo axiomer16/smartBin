@@ -13,12 +13,17 @@ use tower_http::cors::CorsLayer;
 use crate::routing::{self, Stop};
 
 pub async fn start_server(pool: MySqlPool, port: u16) -> Result<(), Box<dyn std::error::Error>> {
+    crate::auth::seed_default_users(&pool)
+        .await
+        .expect("Erreur lors de l'initialisation des utilisateurs");
+
     let app = Router::new()
         .route("/api/health", get(health_check))
         .route("/api/containers", get(get_containers))
         .route("/api/route", get(get_route))
         .route("/api/collect", post(post_collect))
         .route("/api/history", get(get_history))
+        .route("/api/login", post(crate::auth::login))
         .layer(CorsLayer::permissive())
         .with_state(pool);
 

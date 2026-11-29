@@ -1,4 +1,5 @@
 mod api;
+mod auth;
 mod db;
 mod routing;
 mod simulator;
