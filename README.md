@@ -33,10 +33,10 @@ Initialisés automatiquement au démarrage du serveur (`cargo run -- serve --por
 
 ### Activité 3 : Application & Collecte
 - [x] Détection de collecte (chute brutale de poids -> remise à `0%` + enregistrement en BDD via `collect`)
-- [ ] Développement d'une API REST en Rust pour alimenter le site React
-- [ ] Gestion des rôles utilisateurs (Admin / Chauffeur) dans l'API
-- [ ] Consultation de l'historique des collectes (`history`)
-- [ ] Système de notifications en temps réel pour les chauffeurs connecté via l'interface React
+- [x] Développement d'une API REST en Rust pour alimenter le site React
+- [x] Gestion des rôles utilisateurs (Admin / Chauffeur) dans l'API
+- [x] Consultation de l'historique des collectes (`history`)
+- [x] Système de notifications en temps réel pour les chauffeurs connecté via l'interface React
 
 ### Activité 4 : Intelligence Artificielle & Optimisation
 - [x] Modèle Python de prédiction de remplissage (`ai/train_predict.py`)

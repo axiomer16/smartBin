@@ -1,3 +1,4 @@
+use crate::auth::AuthUser;
 use axum::{
     extract::{Query, State},
     http::StatusCode,
@@ -24,6 +25,7 @@ pub async fn start_server(pool: MySqlPool, port: u16) -> Result<(), Box<dyn std:
         .route("/api/collect", post(post_collect))
         .route("/api/history", get(get_history))
         .route("/api/login", post(crate::auth::login))
+        .route("/api/notifications", get(get_notifications))
         .layer(CorsLayer::permissive())
         .with_state(pool);
 
@@ -52,8 +54,15 @@ struct ContainerStatus {
 }
 
 async fn get_containers(
+    AuthUser(claims): AuthUser,
     State(pool): State<MySqlPool>,
 ) -> Result<Json<Vec<ContainerStatus>>, (StatusCode, String)> {
+    if claims.role != "admin" {
+        return Err((
+            StatusCode::FORBIDDEN,
+            "Accès réservé aux administrateurs".to_string(),
+        ));
+    }
     let rows = sqlx::query(
         r#"
         SELECT c.id, c.district, c.priority_level AS priority,
@@ -96,6 +105,7 @@ struct RouteQuery {
 }
 
 async fn get_route(
+    AuthUser(_claims): AuthUser,
     State(pool): State<MySqlPool>,
     Query(params): Query<RouteQuery>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
@@ -215,8 +225,15 @@ struct CollectionHistory {
 }
 
 async fn get_history(
+    AuthUser(claims): AuthUser,
     State(pool): State<MySqlPool>,
 ) -> Result<Json<Vec<CollectionHistory>>, (StatusCode, String)> {
+    if claims.role != "admin" {
+        return Err((
+            StatusCode::FORBIDDEN,
+            "Accès réservé aux administrateurs".to_string(),
+        ));
+    }
     let rows = sqlx::query(
         r#"
         SELECT id, container_id, truck_id,
@@ -243,4 +260,53 @@ async fn get_history(
         .collect();
 
     Ok(Json(history))
+}
+
+#[derive(Serialize)]
+struct NotificationAlert {
+    container_id: String,
+    district: String,
+    fill_percentage: f64,
+    message: String,
+}
+
+async fn get_notifications(
+    AuthUser(_claims): AuthUser,
+    State(pool): State<MySqlPool>,
+) -> Result<Json<Vec<NotificationAlert>>, (StatusCode, String)> {
+    let rows = sqlx::query(
+        r#"
+        SELECT c.id, c.district,
+               CAST(m.fill_percentage AS DOUBLE) AS fill_percentage
+        FROM containers c
+        JOIN measurements m ON m.id = (
+            SELECT id FROM measurements
+            WHERE container_id = c.id
+            ORDER BY measured_at DESC, id DESC
+            LIMIT 1
+        )
+        WHERE m.fill_percentage >= 80.0
+        ORDER BY m.fill_percentage DESC
+        "#,
+    )
+    .fetch_all(&pool)
+    .await
+    .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let alerts = rows
+        .into_iter()
+        .map(|r| {
+            let id: String = r.get("id");
+            let district: String = r.get("district");
+            let fill: f64 = r.get("fill_percentage");
+            NotificationAlert {
+                container_id: id.clone(),
+                district: district.clone(),
+                fill_percentage: fill,
+                message: format!("Alerte : {} ({}) est rempli à {:.1}%", id, district, fill),
+            }
+        })
+        .collect();
+
+    Ok(Json(alerts))
 }

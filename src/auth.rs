@@ -1,6 +1,11 @@
-use axum::{extract::State, http::StatusCode, Json};
+use axum::{
+    async_trait,
+    extract::{FromRequestParts, State},
+    http::{request::Parts, StatusCode},
+    Json,
+};
 use bcrypt::{hash, verify, DEFAULT_COST};
-use jsonwebtoken::{encode, EncodingKey, Header};
+use jsonwebtoken::{decode, encode, DecodingKey, EncodingKey, Header, Validation};
 use serde::{Deserialize, Serialize};
 use sqlx::{MySqlPool, Row};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -116,4 +121,47 @@ pub async fn login(
         role,
         truck_id,
     }))
+}
+
+pub struct AuthUser(pub Claims);
+
+#[async_trait]
+impl<S> FromRequestParts<S> for AuthUser
+where
+    S: Send + Sync,
+{
+    type Rejection = (StatusCode, String);
+
+    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
+        let auth_header = parts
+            .headers
+            .get("Authorization")
+            .and_then(|v| v.to_str().ok())
+            .ok_or((
+                StatusCode::UNAUTHORIZED,
+                "Header Authorization manquant".to_string(),
+            ))?;
+
+        let token = auth_header.strip_prefix("Bearer ").ok_or((
+            StatusCode::UNAUTHORIZED,
+            "Format Bearer invalide".to_string(),
+        ))?;
+
+        let decoding_key = DecodingKey::from_secret(JWT_SECRET).map_err(|_| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Erreur clé JWT".to_string(),
+            )
+        })?;
+
+        let token_data =
+            decode::<Claims>(token, &decoding_key, &Validation::default()).map_err(|_| {
+                (
+                    StatusCode::UNAUTHORIZED,
+                    "Token JWT invalide ou expiré".to_string(),
+                )
+            })?;
+
+        Ok(AuthUser(token_data.claims))
+    }
 }
