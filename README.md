@@ -3,7 +3,8 @@
 Projet d'école d'ingénieur visant à optimiser les tournées de collecte des déchets urbains grâce à des conteneurs connectés (balances IoT) et à l'intelligence artificielle.
 
 ## Architecture technique
-- **Application CLI & Backend** : Rust (`clap`, `sqlx`, `tokio`)
+- **Application CLI & Backend API** : Rust (`clap`, `sqlx`, `tokio`, framework web pour l'API)
+- **Interface Utilisateur Web** : React (consommation de l'API Rust, gestion des rôles et notifications chauffeurs)
 - **Base de données** : MariaDB (conteneur Podman)
 - **Intelligence Artificielle** : Python (`pandas`, `scikit-learn`, `joblib`) pour la prédiction de remplissage + algorithme d'optimisation de trajet en Rust.
 
@@ -19,9 +20,10 @@ Projet d'école d'ingénieur visant à optimiser les tournées de collecte des d
 
 ### Activité 3 : Application & Collecte
 - [x] Détection de collecte (chute brutale de poids -> remise à `0%` + enregistrement en BDD via `collect`)
-- [ ] Gestion des rôles utilisateurs (`--role admin` / `--role driver`)
+- [ ] Développement d'une API REST en Rust pour alimenter le site React
+- [ ] Gestion des rôles utilisateurs (Admin / Chauffeur) dans l'API
 - [ ] Consultation de l'historique des collectes (`history`)
-- [ ] Système de notifications pour les camions en CLI
+- [ ] Système de notifications en temps réel pour les chauffeurs connecté via l'interface React
 
 ### Activité 4 : Intelligence Artificielle & Optimisation
 - [x] Modèle Python de prédiction de remplissage (`ai/train_predict.py`)
