@@ -31,6 +31,13 @@ enum Commands {
         #[arg(short, long, default_value_t = 70.0)]
         threshold: f64,
     },
+    /// Simule la collecte d'un conteneur par un camion (chute de poids à 0)
+    Collect {
+        #[arg(long)]
+        container: String,
+        #[arg(long, default_value = "CAMION-01")]
+        truck: String,
+    },
 }
 
 #[tokio::main]
@@ -110,6 +117,50 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 println!("Distance totale estimée : {:.2} km", total_km);
             }
+        }
+        Commands::Collect { container, truck } => {
+            // 1. Récupérer le dernier poids connu du conteneur
+            let last_weight: Option<(f32,)> = sqlx::query_as(
+                "SELECT weight_kg FROM measurements WHERE container_id = ? ORDER BY measured_at DESC LIMIT 1",
+            )
+            .bind(&container)
+            .fetch_optional(&pool)
+            .await?;
+
+            let previous_weight = match last_weight {
+                Some((w,)) if w > 0.0 => w,
+                Some(_) => {
+                    println!("Le conteneur {} est déjà vide (0.0 kg).", container);
+                    return Ok(());
+                }
+                None => {
+                    println!("Aucune mesure trouvée pour le conteneur {}.", container);
+                    return Ok(());
+                }
+            };
+
+            // 2. Simuler la chute brutale de poids (remise à 0%)
+            sqlx::query(
+                "INSERT INTO measurements (container_id, weight_kg, fill_percentage) VALUES (?, 0.0, 0.0)",
+            )
+            .bind(&container)
+            .execute(&pool)
+            .await?;
+
+            // 3. Enregistrer la collecte dans l'historique
+            sqlx::query(
+                "INSERT INTO collections (container_id, truck_id, collected_weight_kg) VALUES (?, ?, ?)",
+            )
+            .bind(&container)
+            .bind(&truck)
+            .bind(previous_weight)
+            .execute(&pool)
+            .await?;
+
+            println!(
+                "Collecte détectée ! Conteneur {} vidé par {} (-{:.1} kg -> 0.0%).",
+                container, truck, previous_weight
+            );
         }
     }
     Ok(())
