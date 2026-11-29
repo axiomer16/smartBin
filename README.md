@@ -57,4 +57,6 @@ cargo run -- collect --container CONT-004 --truck CAMION-01
 # Entraînement du modèle IA (Python)
 python ai/train_predict.py
 
+# Lancer l'api
+cargo run serve --port 8081
 ```
