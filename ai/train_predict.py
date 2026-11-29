@@ -1,5 +1,7 @@
 import os
+import sys
 from urllib.parse import urlparse
+
 import joblib
 import pandas as pd
 import pymysql
@@ -13,11 +15,11 @@ load_dotenv()
 url = urlparse(os.getenv("DATABASE_URL"))
 
 conn = pymysql.connect(
-    host=url.hostname or "127.0.0.1",
+    host=str(url.hostname or "127.0.0.1"),
     port=url.port or 3306,
-    user=url.username,
-    password=url.password,
-    database=url.path.lstrip("/"),
+    user=str(url.username or "root"),
+    password=str(url.password or ""),
+    database=str(url.path or "").lstrip("/"),
 )
 
 # 2. Chargement des données
@@ -32,7 +34,7 @@ conn.close()
 
 if len(df) < 10:
     print("Pas assez de données. Lance d'abord : cargo run -- simulate --count 30")
-    exit(1)
+    sys.exit(1)
 
 # 3. Préparation des features (encodage du quartier)
 df_encoded = pd.get_dummies(df, columns=["district"], drop_first=False)
