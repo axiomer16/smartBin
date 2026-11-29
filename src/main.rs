@@ -1,3 +1,4 @@
+mod api;
 mod db;
 mod routing;
 mod simulator;
@@ -37,6 +38,11 @@ enum Commands {
         container: String,
         #[arg(long, default_value = "CAMION-01")]
         truck: String,
+    },
+    /// Lancer le serveur API REST pour le frontend React
+    Serve {
+        #[arg(short, long, default_value_t = 8080)]
+        port: u16,
     },
 }
 
@@ -161,6 +167,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "Collecte détectée ! Conteneur {} vidé par {} (-{:.1} kg -> 0.0%).",
                 container, truck, previous_weight
             );
+        }
+        Commands::Serve { port } => {
+            api::start_server(pool, port).await?;
         }
     }
     Ok(())
