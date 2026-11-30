@@ -1,8 +1,8 @@
-"""Gradient Boosting — MODÈLE RETENU.
+"""Gradient Boosting
 
 Des centaines de petits arbres de décision construits l'un après l'autre, chacun corrigeant les
 erreurs des précédents. Meilleur résultat en validation walk-forward et sur le test 2024-2026.
-(Équivalent plus connu en entreprise : LightGBM, même famille d'algorithme.)
+(Équivalent plus connu en entreprise: LightGBM, même famille d'algorithme.)
 """
 from sklearn.ensemble import HistGradientBoostingRegressor
 
