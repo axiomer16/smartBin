@@ -1,5 +1,0 @@
-pymysql
-python-dotenv
-pandas
-scikit-learn
-joblib
