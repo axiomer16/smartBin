@@ -23,7 +23,7 @@ export class Register {
       nom: ['', [Validators.required, Validators.pattern(/\S/)]],
       prenom: ['', [Validators.required, Validators.pattern(/\S/)]],
       email: ['', [Validators.required, emailCom]],
-      password: ['', Validators.required],
+      password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required],
     },
     { validators: passwordsMatch },
@@ -32,6 +32,7 @@ export class Register {
   submitted = false;
 
   readonly registerError = signal<string | null>(null);
+  readonly loading = signal(false);
   readonly showPassword = signal(false);
 
   togglePassword(): void {
@@ -45,17 +46,20 @@ export class Register {
     return this.form.controls[field].invalid;
   }
 
-  submit(): void {
+  async submit(): Promise<void> {
     this.submitted = true;
     this.registerError.set(null);
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.loading()) return;
 
     const { email, nom, prenom, password } = this.form.getRawValue();
-    const user = this.auth.register(email, nom, prenom, password);
-    if (!user) {
-      this.registerError.set('Un compte existe déjà avec cet email.');
-      return;
+    this.loading.set(true);
+    try {
+      const user = await this.auth.register(email, nom, prenom, password);
+      await this.router.navigateByUrl(ROLE_HOME[user.role]);
+    } catch (err) {
+      this.registerError.set((err as Error).message);
+    } finally {
+      this.loading.set(false);
     }
-    this.router.navigateByUrl(ROLE_HOME[user.role]);
   }
 }

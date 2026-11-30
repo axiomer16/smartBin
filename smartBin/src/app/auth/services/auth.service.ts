@@ -1,57 +1,35 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { CitizenAccount, DEMO_ACCOUNTS, Role, User } from '../models/role';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { API_URL } from '../../core/api.config';
+import { AuthSession, Role, User } from '../models/role';
 
-const STORAGE_KEY = 'smartbin_user';
-const ACCOUNTS_KEY = 'smartbin_citizen_accounts';
+const STORAGE_KEY = 'smartbin_session';
 
+/** Authentification via le backend NestJS (table citoyen dans Supabase). */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly _user = signal<User | null>(this.restore());
+  private readonly http = inject(HttpClient);
+  private readonly _session = signal<AuthSession | null>(this.restore());
 
-  readonly user = this._user.asReadonly();
-  readonly isLoggedIn = computed(() => this._user() !== null);
-  readonly role = computed(() => this._user()?.role ?? null);
+  readonly user = computed<User | null>(() => this._session()?.user ?? null);
+  readonly isLoggedIn = computed(() => this._session() !== null);
+  readonly role = computed(() => this.user()?.role ?? null);
+  readonly accessToken = computed(() => this._session()?.accessToken ?? null);
 
-  /**
-   * Le rôle est déduit de l'email :
-   *  - comptes de démonstration (un par rôle),
-   *  - comptes créés via l'inscription (toujours Citoyen).
-   * Aucune vérification du mot de passe : toute valeur non vide est acceptée.
-   * Retourne null si l'email ne correspond à aucun compte.
-   * TODO: remplacer par un appel HTTP au backend NestJS (POST /auth/login)
-   */
-  login(email: string, _password: string): User | null {
-    const key = this.normalize(email);
-    const citizen = this.citizenAccounts()[key];
-
-    let user: User;
-    if (DEMO_ACCOUNTS[key]) user = { role: DEMO_ACCOUNTS[key] };
-    else if (citizen) user = { role: Role.Citoyen, nom: citizen.nom, prenom: citizen.prenom };
-    else return null;
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-    this._user.set(user);
-    return user;
+  /** Lève une Error avec un message affichable en cas d'échec. */
+  async login(email: string, password: string): Promise<User> {
+    return this.authenticate('login', { email, password });
   }
 
-  /**
-   * Crée un compte Citoyen puis connecte l'utilisateur.
-   * Retourne null si un compte existe déjà avec cet email.
-   * TODO: remplacer par un appel HTTP au backend NestJS (POST /auth/register)
-   */
-  register(email: string, nom: string, prenom: string, password: string): User | null {
-    const key = this.normalize(email);
-    const accounts = this.citizenAccounts();
-    if (DEMO_ACCOUNTS[key] || accounts[key]) return null;
-
-    accounts[key] = { nom: nom.trim(), prenom: prenom.trim() };
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-    return this.login(key, password);
+  /** Crée un compte Citoyen puis connecte l'utilisateur. */
+  async register(email: string, nom: string, prenom: string, password: string): Promise<User> {
+    return this.authenticate('register', { email, nom, prenom, password });
   }
 
   logout(): void {
     localStorage.removeItem(STORAGE_KEY);
-    this._user.set(null);
+    this._session.set(null);
   }
 
   hasRole(...roles: Role[]): boolean {
@@ -59,17 +37,34 @@ export class AuthService {
     return r !== null && roles.includes(r);
   }
 
-  private citizenAccounts(): Record<string, CitizenAccount> {
-    const raw = localStorage.getItem(ACCOUNTS_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, CitizenAccount>) : {};
+  private async authenticate(path: 'login' | 'register', body: object): Promise<User> {
+    try {
+      const session = await firstValueFrom(
+        this.http.post<AuthSession>(`${API_URL}/auth/${path}`, body),
+      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+      this._session.set(session);
+      return session.user;
+    } catch (err) {
+      throw new Error(this.errorMessage(err));
+    }
   }
 
-  private normalize(email: string): string {
-    return email.trim().toLowerCase();
+  private errorMessage(err: unknown): string {
+    if (!(err instanceof HttpErrorResponse)) return 'Une erreur inattendue est survenue.';
+    if (err.status === 0) return 'Serveur injoignable. Vérifiez que le backend est démarré.';
+    const msg = err.error?.message;
+    if (Array.isArray(msg)) return msg.join(' ');
+    return typeof msg === 'string' ? msg : 'Une erreur est survenue.';
   }
 
-  private restore(): User | null {
+  private restore(): AuthSession | null {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as User) : null;
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as AuthSession;
+    } catch {
+      return null;
+    }
   }
 }

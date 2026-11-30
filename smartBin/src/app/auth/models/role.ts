@@ -5,28 +5,21 @@ export enum Role {
   Citoyen = 'CITOYEN',             // Citoyens (accès indirect)
 }
 
+/** Utilisateur connecté (ligne de la table citoyen dans Supabase). */
 export interface User {
+  /** id de la ligne dans la table citoyen */
+  id: number;
+  email: string;
   role: Role;
-  nom?: string;
-  prenom?: string;
-}
-
-/** Compte citoyen créé via la page d'inscription. */
-export interface CitizenAccount {
   nom: string;
-  prenom: string;
+  prenom: string | null;
 }
 
-/**
- * Comptes de démonstration : l'email détermine le rôle (et donc l'interface).
- * TODO: à remplacer par la réponse du backend NestJS.
- */
-export const DEMO_ACCOUNTS: Record<string, Role> = {
-  'responsable@smartbin.com': Role.Responsable,
-  'chauffeur@smartbin.com': Role.Chauffeur,
-  'agent@smartbin.com': Role.AgentTournee,
-  'citoyen@smartbin.com': Role.Citoyen,
-};
+/** Réponse de POST /auth/login et /auth/register. */
+export interface AuthSession {
+  accessToken: string;
+  user: User;
+}
 
 /** Libellés affichés dans la liste déroulante de connexion. */
 export const ROLE_LABELS: Record<Role, string> = {

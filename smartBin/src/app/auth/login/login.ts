@@ -22,8 +22,9 @@ export class Login {
 
   submitted = false;
 
-  /** Erreur renvoyée lorsque l'email ne correspond à aucun compte. */
+  /** Erreur renvoyée par le backend (identifiants invalides, serveur injoignable…). */
   readonly loginError = signal<string | null>(null);
+  readonly loading = signal(false);
 
   /** État d'affichage du mot de passe (UI uniquement). */
   readonly showPassword = signal(false);
@@ -38,17 +39,20 @@ export class Login {
     return this.submitted && control.invalid;
   }
 
-  submit(): void {
+  async submit(): Promise<void> {
     this.submitted = true;
     this.loginError.set(null);
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.loading()) return;
 
     const { email, password } = this.form.getRawValue();
-    const user = this.auth.login(email, password);
-    if (!user) {
-      this.loginError.set('Aucun compte n\'est associé à cet email.');
-      return;
+    this.loading.set(true);
+    try {
+      const user = await this.auth.login(email, password);
+      await this.router.navigateByUrl(ROLE_HOME[user.role]);
+    } catch (err) {
+      this.loginError.set((err as Error).message);
+    } finally {
+      this.loading.set(false);
     }
-    this.router.navigateByUrl(ROLE_HOME[user.role]);
   }
 }
