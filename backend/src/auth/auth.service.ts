@@ -21,20 +21,35 @@ export interface JwtPayload {
   role: Role;
 }
 
-/** Ligne de la table public.citoyen. */
+/** Ligne d'une table de comptes (admin, chauffeur, citoyen : mêmes colonnes). */
 interface CitoyenRow {
   id: number;
   nom: string;
   prenom: string | null;
   email: string | null;
   motdepasse: string | null;
+  /** Absente pour les citoyens ; false = compte désactivé par un admin. */
+  actif?: boolean | null;
 }
 
 const TABLE = 'citoyen';
 const COLUMNS = 'id, nom, prenom, email, motdepasse';
+/** Lecture de toutes les colonnes : la colonne actif n'existe pas dans toutes les tables. */
+const READ_COLUMNS = '*';
+
+/** Table Supabase associée à chaque rôle. */
+const ROLE_TABLES: Partial<Record<Role, string>> = {
+  [Role.Admin]: 'admin',
+  [Role.Chauffeur]: 'chauffeur',
+  [Role.Citoyen]: TABLE,
+};
+
+/** Ordre de recherche à la connexion : le premier rôle trouvé l'emporte. */
+const LOGIN_ORDER: Role[] = [Role.Admin, Role.Chauffeur, Role.Citoyen];
 
 /**
- * Authentification directe sur la table public.citoyen de Supabase :
+ * Authentification directe sur les tables public.admin, public.chauffeur et public.citoyen de Supabase :
+ * - le rôle dépend de la table où se trouve le compte (admin → ADMIN, chauffeur → CHAUFFEUR, citoyen → CITOYEN) ;
  * - inscription : insertion d'une ligne (mot de passe stocké en clair) ;
  * - connexion : vérification du mot de passe dans cette table ;
  * - session : token JWT signé par le backend (JWT_SECRET).
@@ -49,7 +64,7 @@ export class AuthService {
   async register(dto: RegisterDto): Promise<AuthResponse> {
     const email = this.normalize(dto.email);
 
-    if (await this.findByEmail(email)) {
+    if (await this.findAccount(email)) {
       throw new ConflictException('Un compte existe déjà avec cet email.');
     }
 
@@ -71,17 +86,16 @@ export class AuthService {
         `Impossible de créer le compte : ${error.message}`,
       );
     }
-    return this.toResponse(data);
+    return this.toResponse(data, Role.Citoyen);
   }
 
   async login({ email, password }: LoginDto): Promise<AuthResponse> {
-    const citoyen = await this.findByEmail(this.normalize(email));
-    const ok = citoyen?.motdepasse != null && citoyen.motdepasse === password;
-
-    if (!citoyen || !ok) {
-      throw new UnauthorizedException('Email ou mot de passe incorrect.');
+    const account = await this.findAccount(this.normalize(email));
+    if (!account || !this.passwordMatches(account.row, password)) {
+      this.invalidCredentials();
     }
-    return this.toResponse(citoyen);
+    if (account.row.actif === false) this.disabled();
+    return this.toResponse(account.row, account.role);
   }
 
   /** Vérifie un token et renvoie l'utilisateur à jour (utilisé par le guard). */
@@ -93,21 +107,56 @@ export class AuthService {
       throw new UnauthorizedException('Session invalide ou expirée.');
     }
 
+    // L'id n'est unique que dans sa table : on choisit la table selon le rôle du token.
+    const role = payload.role;
+    const table = ROLE_TABLES[role];
+    if (!table) throw new UnauthorizedException('Session invalide ou expirée.');
+
     const { data, error } = await this.supabase.admin
-      .from(TABLE)
-      .select(COLUMNS)
+      .from(table)
+      .select(READ_COLUMNS)
       .eq('id', payload.sub)
       .maybeSingle<CitoyenRow>();
 
     if (error) throw new InternalServerErrorException(error.message);
     if (!data) throw new UnauthorizedException('Compte introuvable.');
-    return this.toProfile(data);
+    // Un compte désactivé perd immédiatement l'accès, même avec une session ouverte
+    if (data.actif === false) this.disabled();
+    return this.toProfile(data, role);
   }
 
-  private async findByEmail(email: string): Promise<CitoyenRow | null> {
+  private passwordMatches(row: CitoyenRow, password: string): boolean {
+    return row.motdepasse != null && row.motdepasse === password;
+  }
+
+  private invalidCredentials(): never {
+    throw new UnauthorizedException('Email ou mot de passe incorrect.');
+  }
+
+  private disabled(): never {
+    throw new UnauthorizedException(
+      'Ce compte est désactivé. Contactez un administrateur.',
+    );
+  }
+
+  /** Cherche l'email dans chaque table, dans l'ordre LOGIN_ORDER. */
+  private async findAccount(
+    email: string,
+  ): Promise<{ row: CitoyenRow; role: Role } | null> {
+    for (const role of LOGIN_ORDER) {
+      const row = await this.findByEmail(email, ROLE_TABLES[role]!);
+      if (row) return { row, role };
+    }
+    return null;
+  }
+
+  private async findByEmail(
+    email: string,
+    table: string,
+  ): Promise<CitoyenRow | null> {
     const { data, error } = await this.supabase.admin
-      .from(TABLE)
-      .select(COLUMNS)
+      .from(table)
+      .select(READ_COLUMNS)
       .eq('email', email)
       .limit(1)
       .maybeSingle<CitoyenRow>();
@@ -116,8 +165,8 @@ export class AuthService {
     return data;
   }
 
-  private async toResponse(row: CitoyenRow): Promise<AuthResponse> {
-    const user = this.toProfile(row);
+  private async toResponse(row: CitoyenRow, role: Role): Promise<AuthResponse> {
+    const user = this.toProfile(row, role);
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
@@ -126,13 +175,13 @@ export class AuthService {
     return { accessToken: await this.jwt.signAsync(payload), user };
   }
 
-  private toProfile(row: CitoyenRow): Profile {
+  private toProfile(row: CitoyenRow, role: Role): Profile {
     return {
       id: row.id,
       email: row.email ?? '',
       nom: row.nom,
       prenom: row.prenom,
-      role: Role.Citoyen,
+      role,
     };
   }
 

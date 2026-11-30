@@ -1,13 +1,12 @@
 export enum Role {
-  Responsable = 'RESPONSABLE',     // Responsable du service de collecte
+  Admin = 'ADMIN',                 // Responsable du service de collecte + agents d'organisation des tournées (table admin)
   Chauffeur = 'CHAUFFEUR',         // Chauffeurs
-  AgentTournee = 'AGENT_TOURNEE',  // Agents chargés de l'organisation des tournées
   Citoyen = 'CITOYEN',             // Citoyens (accès indirect)
 }
 
-/** Utilisateur connecté (ligne de la table citoyen dans Supabase). */
+/** Utilisateur connecté (ligne de la table admin ou citoyen dans Supabase). */
 export interface User {
-  /** id de la ligne dans la table citoyen */
+  /** id de la ligne dans la table admin ou citoyen (selon le rôle) */
   id: number;
   email: string;
   role: Role;
@@ -23,16 +22,14 @@ export interface AuthSession {
 
 /** Libellés affichés dans la liste déroulante de connexion. */
 export const ROLE_LABELS: Record<Role, string> = {
-  [Role.Responsable]: 'Responsable du service de collecte',
+  [Role.Admin]: 'Admin',
   [Role.Chauffeur]: 'Chauffeur',
-  [Role.AgentTournee]: "Agent d'organisation des tournées",
   [Role.Citoyen]: 'Citoyen',
 };
 
 /** Route d'accueil associée à chaque rôle après connexion. */
 export const ROLE_HOME: Record<Role, string> = {
-  [Role.Responsable]: '/responsable',
+  [Role.Admin]: '/admin',
   [Role.Chauffeur]: '/chauffeur',
-  [Role.AgentTournee]: '/agent-tournee',
   [Role.Citoyen]: '/citoyen',
 };

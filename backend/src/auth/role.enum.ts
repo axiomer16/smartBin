@@ -1,14 +1,14 @@
 /** Mêmes valeurs que l'enum Role du frontend. */
 export enum Role {
-  Responsable = 'RESPONSABLE',
+  /** Responsable du service de collecte + agents d'organisation des tournées (table admin) */
+  Admin = 'ADMIN',
   Chauffeur = 'CHAUFFEUR',
-  AgentTournee = 'AGENT_TOURNEE',
   Citoyen = 'CITOYEN',
 }
 
 /** Utilisateur connecté renvoyé au frontend. */
 export interface Profile {
-  /** id de la ligne dans la table citoyen */
+  /** id de la ligne dans la table admin ou citoyen (selon le rôle) */
   id: number;
   email: string;
   nom: string;
