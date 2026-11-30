@@ -1,0 +1,12 @@
+{
+  "modele": "gradient_boosting.joblib",
+  "nom": "Gradient Boosting",
+  "seuil_saut": 2.7160785696282597,
+  "seuil_obligatoire": 3.5,
+  "tolerance": 0.001,
+  "test_2024_2026": {
+    "passages économisés": 0.07987114588127013,
+    "débordements": 0.009608835710998619,
+    "débordements actuels": 0.008485964104924068
+  }
+}

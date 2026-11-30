@@ -1,0 +1,20 @@
+name: IA (tests Python)
+
+on:
+  push:
+    paths: ["ia/**", ".github/workflows/ia.yml"]
+  pull_request:
+    paths: ["ia/**", ".github/workflows/ia.yml"]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: ia/requirements.txt
+      - run: pip install -r ia/requirements.txt
+      - run: python -m pytest ia/tests -q

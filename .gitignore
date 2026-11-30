@@ -7,3 +7,17 @@ ai/models/
 ai/.venv/
 *.lock
 pyrightconfig.json
+
+# --- IA (ia/) ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# données brutes (retéléchargées par ia/01_telecharger.py) et fichiers générés lourds
+ia/data/raw/
+ia/resultats/*.joblib
+ia/resultats/cache_osrm/
+osrm/
+# exceptions à « *.csv » : jeux préparés et tableaux de résultats versionnés
+!ia/data/*.csv
+!ia/resultats/*.csv
