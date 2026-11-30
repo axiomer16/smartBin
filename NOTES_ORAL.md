@@ -112,6 +112,18 @@ walk-forward (MAE de 0,58 à 0,70 selon l'année).
 La variable la plus utile est **le délai depuis le dernier passage**, puis le remplissage moyen du point
 et la vitesse récente. L'importance est calculée par permutation.
 
+### Le modèle en clair : combien de fois il a raison ?
+
+**Avant : 1re version (Random Forest, capteurs Wyndham)**
+- Quand il dit « pleine demain », il a raison **1 fois sur 3** (36 %).
+- Il repère **2 poubelles pleines sur 3** (63 %).
+- … mais une simple règle « ≥ 40 % », sans IA, fait exactement la même chose.
+
+**Maintenant : version actuelle (Gradient Boosting, Cap Atlantique, test 2024-2026)**
+- Il devine le niveau de remplissage exact **1 fois sur 2** (49 %, contre 40 % sans IA), et **à 1 niveau près 94 fois sur 100**.
+- Quand il annonce « sera plein », il a raison **1 fois sur 2** et repère **43 % des points pleins**. Sans IA, on n'en repère que **10 %**.
+- Quand il décide de **sauter un passage** (≈ 7 à 8 % des passages), c'est **sans débordement environ 99 fois sur 100**. Pour la même économie, la meilleure méthode sans IA provoque **3,4 fois plus** de débordements en plus.
+
 ### Économies à risque égal (`ia/03_simulation.py`)
 | Passages sautés | Moyenne du point (sans IA) | **Gradient Boosting** | Oracle (limite) |
 |---|---|---|---|

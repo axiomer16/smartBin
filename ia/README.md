@@ -25,6 +25,18 @@ viennent d'OpenStreetMap (ODbL, à citer) et les données de licences ouvertes.
 
 Aujourd'hui, 0,85 % des passages trouvent un conteneur qui déborde.
 
+### Le modèle en clair : combien de fois il a raison ?
+
+**Avant : 1re version (Random Forest, capteurs Wyndham)**
+- Quand il dit « pleine demain », il a raison **1 fois sur 3** (36 %).
+- Il repère **2 poubelles pleines sur 3** (63 %).
+- … mais une simple règle « ≥ 40 % », sans IA, fait exactement la même chose.
+
+**Maintenant : version actuelle (Gradient Boosting, Cap Atlantique, test 2024-2026)**
+- Il devine le niveau de remplissage exact **1 fois sur 2** (49 %, contre 40 % sans IA), et **à 1 niveau près 94 fois sur 100**.
+- Quand il annonce « sera plein », il a raison **1 fois sur 2** et repère **43 % des points pleins**. Sans IA, on n'en repère que **10 %**.
+- Quand il décide de **sauter un passage** (≈ 7 à 8 % des passages), c'est **sans débordement environ 99 fois sur 100**. Pour la même économie, la meilleure méthode sans IA provoque **3,4 fois plus** de débordements en plus.
+
 **Décision retenue** ([resultats/decision.json](resultats/decision.json)) : sauter un passage si le
 remplissage cumulé prévu jusqu'au passage suivant est ≤ 2,72. Le seuil est réglé sur 2023 pour ajouter
 au plus 0,1 point de débordements. Sur 2024-2026, cela donne :
