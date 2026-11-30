@@ -72,4 +72,5 @@ python ai/train_predict.py
 
 # Lancer l'api
 cargo run serve --port 8081
+
 ```
