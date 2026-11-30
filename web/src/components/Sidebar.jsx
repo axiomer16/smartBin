@@ -3,12 +3,12 @@ import { NavLink } from "react-router-dom";
 
 // Liste des liens du menu : facile d'en ajouter un plus tard
 const liens = [
-  { to: "/", label: "Tableau de bord" },
-  { to: "/tournees", label: "Tournées" },
-  { to: "/carte", label: "Carte" },
-  { to: "/conteneurs", label: "Conteneurs" },
-  { to: "/equipe", label: "Équipe" },
-  { to: "/camions", label: "Camions" },
+  { to: "/admin", label: "Tableau de bord" },
+  { to: "/admin/tournees", label: "Tournées" },
+  { to: "/admin/carte", label: "Carte" },
+  { to: "/admin/conteneurs", label: "Conteneurs" },
+  { to: "/admin/equipe", label: "Équipe" },
+  { to: "/admin/camions", label: "Camions" },
 ];
 
 export default function Sidebar() {

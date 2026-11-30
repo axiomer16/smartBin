@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153d32">
+  <title>Espace chauffeur — Smart Waste</title>
+  <link rel="stylesheet" href="login.css">
+  <script src="guard.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.requireRole('driver')) return;
+      document.getElementById('username').textContent = localStorage.getItem('sw_username') || '';
+      document.getElementById('truck-id').textContent = localStorage.getItem('sw_truck_id') || 'Non affecté';
+      document.getElementById('logout-button').addEventListener('click', window.logout);
+    });
+  </script>
+</head>
+<body class="workspace-page">
+  <main class="workspace-shell">
+    <header class="workspace-header">
+      <a class="workspace-brand" href="driver.html"><span class="workspace-mark" aria-hidden="true">S</span><span>Smart <b>Waste</b></span></a>
+      <span class="workspace-tag"><span class="live-dot"></span> ESPACE CHAUFFEUR</span>
+      <button id="logout-button" class="logout-button" type="button">Déconnexion <span aria-hidden="true">↗</span></button>
+    </header>
+    <section class="workspace-content" aria-labelledby="welcome-heading">
+      <p class="form-kicker">VOTRE ESPACE DE TOURNÉE</p>
+      <h1 id="welcome-heading">Bienvenue <span id="username">—</span></h1>
+      <p class="workspace-intro">Votre espace de suivi de collecte Smart Waste.</p>
+      <div class="vehicle-card"><span class="vehicle-icon" aria-hidden="true">↗</span><span><small>VOTRE VÉHICULE</small><strong id="truck-id">—</strong></span><span class="vehicle-status"><span class="live-dot"></span> Affecté</span></div>
+      <div class="coming-card"><div class="coming-symbol" aria-hidden="true">⌖</div><div><span class="account-role">PROCHAINE ÉTAPE</span><h2>Votre tournée prend forme.</h2><p>La carte et les détails de vos trajets arriveront à l’étape suivante.</p></div><span class="coming-index" aria-hidden="true">01</span></div>
+    </section>
+    <footer class="workspace-footer">SMART WASTE <span>·</span> GESTION DURABLE DES RESSOURCES</footer>
+  </main>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

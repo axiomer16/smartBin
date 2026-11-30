@@ -35,8 +35,8 @@ export const camions = [
 ];
 
 export const equipe = [
-  { id: 1, nom: "Karim Benali", email: "karim@smartwaste.fr", role: "eboueur" },
-  { id: 2, nom: "Julie Martin", email: "julie@smartwaste.fr", role: "eboueur" },
+  { id: 1, nom: "Karim Benali", email: "karim@smartwaste.fr", role: "eboueur", id_camion: 3 },
+  { id: 2, nom: "Julie Martin", email: "julie@smartwaste.fr", role: "eboueur", id_camion: 2},
 ];
 
 export const tournees = [
@@ -47,6 +47,7 @@ export const tournees = [
     debut: "2026-11-28 08:00",
     fin: "2026-11-28 12:00",
     eboueur: "Karim Benali",
+    id_camion: 3,
     arrets: [1, 2, 3],
   },
   {
@@ -56,6 +57,7 @@ export const tournees = [
     debut: "2026-11-29 08:00",
     fin: "2026-11-29 11:30",
     eboueur: "Julie Martin",
+    id_camion: 2,
     arrets: [5, 4],
   },
   {
@@ -65,6 +67,7 @@ export const tournees = [
     debut: "2026-11-27 08:00",
     fin: "2026-11-27 11:00",
     eboueur: "Karim Benali",
+    id_camion: 3,
     arrets: [3],
   },
 ];

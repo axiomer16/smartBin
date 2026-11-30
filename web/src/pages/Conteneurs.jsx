@@ -27,7 +27,7 @@ export default function Conteneurs() {
               <td>{c.remplissage}%</td>
               <td>
                 {/* Ouvre la carte, zoome sur ce conteneur et affiche sa bulle */}
-                <Link to={`/carte?conteneur=${c.id}`}>
+                <Link to={`/admin/carte?conteneur=${c.id}`}>
                   📍 {c.quartier} 
                 </Link>
               </td>

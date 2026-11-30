@@ -1,4 +1,5 @@
 import { equipe } from "../data/mockData";
+import { Link } from "react-router-dom";
 
 export default function Equipe() {
   return (
@@ -14,6 +15,7 @@ export default function Equipe() {
             <th>Nom</th>
             <th>Email</th>
             <th>Rôle</th>
+            <th>Camion</th>
           </tr>
         </thead>
         <tbody>
@@ -23,6 +25,12 @@ export default function Equipe() {
               <td>{e.nom}</td>
               <td>{e.email}</td>
               <td>{e.role}</td>
+              <td>
+                {/* Ouvre l'onglet "Camions" su rla ligne du camion concerner*/}
+                <Link to={`/admin/camions?id=${e.id_camion}`}>
+                  {e.id_camion} 
+                </Link>
+              </td>
             </tr>
           ))}
         </tbody>
