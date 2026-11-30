@@ -19,8 +19,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (average_precision_score, f1_score, precision_recall_curve, precision_score,
                              recall_score)
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 from commun import COULEURS, DATA, ENCRE, ENCRE2, FOND, RESULTATS, style
 from distances import haversine_m, matrices
@@ -69,6 +72,8 @@ y = test[CIBLE].values
 titre("1. Le RF de la première version vs une règle sans IA (test 2021)")
 p_rf = rf_projet().fit(train[VARS], train[CIBLE]).predict_proba(test[VARS])[:, 1]
 p_gb = gb().fit(train[VARS_PLUS], train[CIBLE]).predict_proba(test[VARS_PLUS])[:, 1]
+p_lr = make_pipeline(StandardScaler(), LogisticRegression(class_weight="balanced", max_iter=2000)).fit(
+    train[VARS], train[CIBLE]).predict_proba(test[VARS])[:, 1]
 s_rf, s20, s40 = points(y, p_rf >= 0.5), points(y, regle(test, 20)), points(y, regle(test, 40))
 for nom, s in [("RF, seuil 0,5 (1re version)", s_rf), ("Règle >= seuil-20 (≈ 60 %)", s20),
                ("Règle >= seuil-40 (≈ 40 %)", s40)]:
@@ -77,7 +82,7 @@ print("-> le RF n'est qu'un autre point de la courbe : la règle « >= 40 % » f
 pr, rc, _ = precision_recall_curve(y, p_rf)
 print(f"À rappel égal à la règle 60 % ({s20['rappel']:.2f}) : précision RF {pr[rc >= s20['rappel']].max():.3f} "
       f"vs règle {s20['précision']:.3f}")
-print(f"PR-AUC : RF {average_precision_score(y, p_rf):.3f} | gradient boosting + nouvelles variables "
+print(f"PR-AUC : régression logistique {average_precision_score(y, p_lr):.3f} | RF {average_precision_score(y, p_rf):.3f} | gradient boosting + nouvelles variables "
       f"{average_precision_score(y, p_gb):.3f} | hasard {y.mean():.3f}")
 
 fig, ax = plt.subplots(figsize=(8, 5.2), facecolor=FOND)
@@ -121,6 +126,24 @@ p_regle = RandomForestClassifier(n_estimators=300, max_depth=prof, min_samples_l
                                  random_state=RNG, n_jobs=-1).fit(train[VARS_PLUS], train[CIBLE]).predict_proba(test[VARS_PLUS])[:, 1]
 print(f"Meilleur réglage en walk-forward : max_depth={prof}, min_samples_leaf={feuille} -> PR-AUC 2021 "
       f"{average_precision_score(y, p_regle):.3f} (1re version {average_precision_score(y, p_rf):.3f})")
+
+# Figure : l'évolution des modèles sur Wyndham (même test 2021)
+etapes = [("Hasard", y.mean()), ("Régression logistique", average_precision_score(y, p_lr)),
+          ("Random Forest (1re version)", average_precision_score(y, p_rf)),
+          ("Random Forest réglé (walk-forward)", average_precision_score(y, p_regle)),
+          ("Gradient Boosting + nouvelles variables", average_precision_score(y, p_gb))]
+fig, ax = plt.subplots(figsize=(8, 3.8), facecolor=FOND)
+style(ax)
+ax.grid(axis="y", visible=False)
+noms, vals = zip(*etapes)
+barres = ax.barh(noms, vals, color=[ENCRE2] + [COULEURS[0]] * 3 + [COULEURS[1]], height=0.6)
+for b, v in zip(barres, vals):
+    ax.text(v + 0.005, b.get_y() + b.get_height() / 2, f"{v:.2f}", va="center", fontsize=9, color=ENCRE)
+ax.invert_yaxis()
+ax.set(xlabel="PR-AUC (plus haut = mieux)", xlim=(0, 0.55),
+       title="Wyndham, test 2021 : chaque étape de modélisation")
+fig.tight_layout()
+fig.savefig(RESULTATS / "wyndham_modeles.png", dpi=150, facecolor=FOND)
 
 # ----------------------------------------------------------------------------------------------
 titre("3. COVID : les données couvrent 2 confinements de Melbourne")
@@ -236,4 +259,20 @@ for q, g in lieux.groupby("quartier"):
         best = min(longueur(o) for o in res.values())
         for lab, o in res.items():
             print(f"  {lab:48s} {longueur(o):5.0f} m de route (+{longueur(o) / best - 1:.0%})")
+        if q == "Werribee":
+            fig, ax = plt.subplots(figsize=(9.5, 3.6), facecolor=FOND)
+            style(ax)
+            ax.grid(axis="y", visible=False)
+            labs = list(res)
+            vals = [longueur(res[k]) for k in labs]
+            coul = [COULEURS[2] if "vraie route" in k else COULEURS[3] if "Manhattan" in k else COULEURS[0] for k in labs]
+            barres = ax.barh(labs, vals, color=coul, height=0.6)
+            for b, v in zip(barres, vals):
+                ax.text(v + 20, b.get_y() + b.get_height() / 2, f"{v:.0f} m (+{v / best - 1:.0%})", va="center",
+                        fontsize=9, color=ENCRE)
+            ax.invert_yaxis()
+            ax.set(xlabel="Longueur réelle de la tournée (mètres de route)", xlim=(0, max(vals) * 1.3),
+                   title="Werribee : quelle distance pour calculer la tournée ?")
+            fig.tight_layout()
+            fig.savefig(RESULTATS / "wyndham_distances.png", dpi=150, facecolor=FOND)
 print(f"\nFigure : {RESULTATS / 'wyndham_precision_rappel.png'}")

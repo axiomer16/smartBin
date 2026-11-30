@@ -303,66 +303,22 @@
     },
     {
       "conducteur": 2,
-      "km": 59.7,
-      "heures": 5.58,
+      "km": 60.0,
+      "heures": 5.6,
       "arrets": [
         {
           "ordre": 1,
-          "commune": "Guérande",
-          "adresse": "VILLEJAMES, ANGLE RUE DE LA LANDE RUE KERNEVÉ",
-          "lat": 47.324235457043024,
-          "lon": -2.402589721106979,
+          "commune": "Le Pouliguen",
+          "adresse": "DECHETTERIE INTERIEUR",
+          "lat": 47.285969042461616,
+          "lon": -2.431371020755864,
           "conteneurs": 1,
-          "remplissage_prevu": 3.11,
-          "niveau_prevu": "~3/4",
-          "statut": "à faire"
+          "remplissage_prevu": 3.64,
+          "niveau_prevu": "plein",
+          "statut": "obligatoire"
         },
         {
           "ordre": 2,
-          "commune": "La Baule-Escoublac",
-          "adresse": "AVENUE SAINT GEORGES / AVENUE DE LYON",
-          "lat": 47.27404629730376,
-          "lon": -2.3560844698952903,
-          "conteneurs": 1,
-          "remplissage_prevu": 3.21,
-          "niveau_prevu": "~3/4",
-          "statut": "à faire"
-        },
-        {
-          "ordre": 3,
-          "commune": "La Baule-Escoublac",
-          "adresse": "AV P. DE VANSAY (TENNIS GARDEN)",
-          "lat": 47.28334330688069,
-          "lon": -2.3837181379849364,
-          "conteneurs": 1,
-          "remplissage_prevu": 2.86,
-          "niveau_prevu": "~3/4",
-          "statut": "à faire"
-        },
-        {
-          "ordre": 4,
-          "commune": "Le Pouliguen",
-          "adresse": "PLACE MAUPERTHUIS",
-          "lat": 47.27815015406519,
-          "lon": -2.4301038597980447,
-          "conteneurs": 1,
-          "remplissage_prevu": 2.76,
-          "niveau_prevu": "~3/4",
-          "statut": "à faire"
-        },
-        {
-          "ordre": 5,
-          "commune": "Le Pouliguen",
-          "adresse": "AV DE PIERRE PLATE (FACE RUE DU CHATEAU BOZEC)",
-          "lat": 47.26282742546225,
-          "lon": -2.4265672827743963,
-          "conteneurs": 1,
-          "remplissage_prevu": 2.73,
-          "niveau_prevu": "~3/4",
-          "statut": "à faire"
-        },
-        {
-          "ordre": 6,
           "commune": "Le Pouliguen",
           "adresse": "CAMPING LES MOUETTES BD DE L ATLANTIQUE",
           "lat": 47.27390209843463,
@@ -373,18 +329,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 7,
-          "commune": "Batz-sur-Mer",
-          "adresse": "INTERMARCHE",
-          "lat": 47.27407186502175,
-          "lon": -2.442287632105826,
-          "conteneurs": 2,
-          "remplissage_prevu": 2.99,
-          "niveau_prevu": "~3/4",
-          "statut": "à faire"
-        },
-        {
-          "ordre": 8,
+          "ordre": 3,
           "commune": "Batz-sur-Mer",
           "adresse": "LES MAISONS DE LA MER - RUE DE KERJACOT",
           "lat": 47.2700519142085,
@@ -395,7 +340,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 9,
+          "ordre": 4,
           "commune": "Batz-sur-Mer",
           "adresse": "PARC D ARMOR 1 - RUE DE KERJACOT",
           "lat": 47.26882877893462,
@@ -406,7 +351,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 10,
+          "ordre": 5,
           "commune": "Batz-sur-Mer",
           "adresse": "CAMPING DE LA GOVELLE",
           "lat": 47.26943150524305,
@@ -417,7 +362,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 11,
+          "ordre": 6,
           "commune": "Batz-sur-Mer",
           "adresse": "PLAGE DE LA GOVELLE FACE PARKING",
           "lat": 47.26729824445879,
@@ -428,7 +373,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 12,
+          "ordre": 7,
           "commune": "Batz-sur-Mer",
           "adresse": "LE DERVIN IMPASSE DU PRE DE LA COTE",
           "lat": 47.27144062158283,
@@ -439,7 +384,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 13,
+          "ordre": 8,
           "commune": "Batz-sur-Mer",
           "adresse": "RUE ALAIN BOUTLE",
           "lat": 47.27727191575523,
@@ -450,7 +395,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 14,
+          "ordre": 9,
           "commune": "Batz-sur-Mer",
           "adresse": "GRANDE RUE",
           "lat": 47.27678404883966,
@@ -461,7 +406,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 15,
+          "ordre": 10,
           "commune": "Batz-sur-Mer",
           "adresse": "RUE VAUCOURT SINGER (DERRIERE CIMETIERE)",
           "lat": 47.2762198402179,
@@ -472,7 +417,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 16,
+          "ordre": 11,
           "commune": "Batz-sur-Mer",
           "adresse": "LES TAMARIS RUE DES TAMARIS",
           "lat": 47.27791489837014,
@@ -483,7 +428,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 17,
+          "ordre": 12,
           "commune": "Batz-sur-Mer",
           "adresse": "BOULEVARD DE LA MER",
           "lat": 47.2754937244948,
@@ -494,7 +439,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 18,
+          "ordre": 13,
           "commune": "Le Croisic",
           "adresse": "DECHETTERIE",
           "lat": 47.28827479040844,
@@ -505,7 +450,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 19,
+          "ordre": 14,
           "commune": "Le Croisic",
           "adresse": "JEUX DE BOULES (ARRIERE DE LA GARE)",
           "lat": 47.29040217602161,
@@ -516,7 +461,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 20,
+          "ordre": 15,
           "commune": "Le Croisic",
           "adresse": "PLACE DE LA CROIX DE VILLE",
           "lat": 47.293934315055125,
@@ -527,7 +472,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 21,
+          "ordre": 16,
           "commune": "Le Croisic",
           "adresse": "PLACE DU 8 MAI",
           "lat": 47.29579589984357,
@@ -538,7 +483,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 22,
+          "ordre": 17,
           "commune": "Le Croisic",
           "adresse": "PLACE D'ARMES",
           "lat": 47.29870403084061,
@@ -549,7 +494,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 23,
+          "ordre": 18,
           "commune": "Le Croisic",
           "adresse": "COOPERATIVE MARITIME RUE DE KERDAVID",
           "lat": 47.29846877709679,
@@ -560,7 +505,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 24,
+          "ordre": 19,
           "commune": "Le Croisic",
           "adresse": "PARKING DU PRE BRULE - ROUTE DE LA MAISON ROUGE",
           "lat": 47.29915234952594,
@@ -571,7 +516,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 25,
+          "ordre": 20,
           "commune": "Le Croisic",
           "adresse": "CAMPING DE L OCEAN",
           "lat": 47.297268156557145,
@@ -582,7 +527,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 26,
+          "ordre": 21,
           "commune": "Le Croisic",
           "adresse": "RUE DE KERVENEL (STADE)",
           "lat": 47.288795428595606,
@@ -593,7 +538,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 27,
+          "ordre": 22,
           "commune": "Le Croisic",
           "adresse": "INTERMARCHE",
           "lat": 47.28486616872996,
@@ -604,7 +549,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 28,
+          "ordre": 23,
           "commune": "Batz-sur-Mer",
           "adresse": "DECHETTERIE",
           "lat": 47.28195026847994,
@@ -615,7 +560,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 29,
+          "ordre": 24,
           "commune": "Batz-sur-Mer",
           "adresse": "PARKING NOUVEAU CIMETIERE",
           "lat": 47.28153750069934,
@@ -626,7 +571,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 30,
+          "ordre": 25,
           "commune": "Batz-sur-Mer",
           "adresse": "RUE DE LA PIGEONNIERE PARKING BUS",
           "lat": 47.27997548674055,
@@ -637,7 +582,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 31,
+          "ordre": 26,
           "commune": "Batz-sur-Mer",
           "adresse": "TREGATE",
           "lat": 47.28006768267258,
@@ -648,7 +593,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 32,
+          "ordre": 27,
           "commune": "Batz-sur-Mer",
           "adresse": "KERVALET",
           "lat": 47.27926318425632,
@@ -659,7 +604,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 33,
+          "ordre": 28,
           "commune": "Batz-sur-Mer",
           "adresse": "KERMOISAN ROUTE DE KERMOISAN",
           "lat": 47.27848972507189,
@@ -670,7 +615,7 @@
           "statut": "à faire"
         },
         {
-          "ordre": 34,
+          "ordre": 29,
           "commune": "Batz-sur-Mer",
           "adresse": "ROFFIAT ANGLE GUHAUT/KERLAN",
           "lat": 47.27787081511077,
@@ -681,15 +626,70 @@
           "statut": "à faire"
         },
         {
-          "ordre": 35,
+          "ordre": 30,
+          "commune": "Batz-sur-Mer",
+          "adresse": "INTERMARCHE",
+          "lat": 47.27407186502175,
+          "lon": -2.442287632105826,
+          "conteneurs": 2,
+          "remplissage_prevu": 2.99,
+          "niveau_prevu": "~3/4",
+          "statut": "à faire"
+        },
+        {
+          "ordre": 31,
           "commune": "Le Pouliguen",
-          "adresse": "DECHETTERIE INTERIEUR",
-          "lat": 47.285969042461616,
-          "lon": -2.431371020755864,
+          "adresse": "AV DE PIERRE PLATE (FACE RUE DU CHATEAU BOZEC)",
+          "lat": 47.26282742546225,
+          "lon": -2.4265672827743963,
           "conteneurs": 1,
-          "remplissage_prevu": 3.64,
-          "niveau_prevu": "plein",
-          "statut": "obligatoire"
+          "remplissage_prevu": 2.73,
+          "niveau_prevu": "~3/4",
+          "statut": "à faire"
+        },
+        {
+          "ordre": 32,
+          "commune": "Le Pouliguen",
+          "adresse": "PLACE MAUPERTHUIS",
+          "lat": 47.27815015406519,
+          "lon": -2.4301038597980447,
+          "conteneurs": 1,
+          "remplissage_prevu": 2.76,
+          "niveau_prevu": "~3/4",
+          "statut": "à faire"
+        },
+        {
+          "ordre": 33,
+          "commune": "La Baule-Escoublac",
+          "adresse": "AV P. DE VANSAY (TENNIS GARDEN)",
+          "lat": 47.28334330688069,
+          "lon": -2.3837181379849364,
+          "conteneurs": 1,
+          "remplissage_prevu": 2.86,
+          "niveau_prevu": "~3/4",
+          "statut": "à faire"
+        },
+        {
+          "ordre": 34,
+          "commune": "La Baule-Escoublac",
+          "adresse": "AVENUE SAINT GEORGES / AVENUE DE LYON",
+          "lat": 47.27404629730376,
+          "lon": -2.3560844698952903,
+          "conteneurs": 1,
+          "remplissage_prevu": 3.21,
+          "niveau_prevu": "~3/4",
+          "statut": "à faire"
+        },
+        {
+          "ordre": 35,
+          "commune": "Guérande",
+          "adresse": "VILLEJAMES, ANGLE RUE DE LA LANDE RUE KERNEVÉ",
+          "lat": 47.324235457043024,
+          "lon": -2.402589721106979,
+          "conteneurs": 1,
+          "remplissage_prevu": 3.11,
+          "niveau_prevu": "~3/4",
+          "statut": "à faire"
         }
       ]
     },

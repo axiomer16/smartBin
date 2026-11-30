@@ -10,6 +10,88 @@ conditions égales.
 
 ---
 
+## 0. Notre évolution : comment on en est arrivés là
+
+| # | Ce qu'on a fait | Ce qu'on a appris |
+|---|---|---|
+| 1 | **Random Forest** sur les capteurs Wyndham + tournée « plus proche voisin » à vol d'oiseau | Résultats prometteurs en apparence (65 % des poubelles pleines anticipées, −29 % de km) |
+| 2 | Distance en **blocs (Manhattan)** au lieu du vol d'oiseau | La vraie route est 1,6 à 1,8 fois plus longue que le vol d'oiseau, mais les blocs ne donnent pas de meilleures tournées → on passe à la **vraie route (OSRM)** |
+| 3 | **Random Forest + régression logistique**, comparés honnêtement | Une simple règle « ≥ 40 % » faisait aussi bien que notre RF → on compare des **courbes**, et on valide en **walk-forward** |
+| 4 | **Gradient Boosting** + nouvelles variables | Meilleur modèle, mais gain limité : les données Wyndham ne permettaient pas mieux |
+| 5 | **Changement de dataset** : Cap Atlantique | 380 000 collectes réelles en France, vrais débordements, vraies tournées |
+| 6 | Gradient Boosting sur Cap Atlantique | **−17 % d'erreur** par rapport à la meilleure méthode sans IA |
+| 7 | Décision « sauter un passage » à risque égal | **8 % de passages en moins** pour +0,1 point de débordements |
+| 8 | Tournées multi-conducteurs : k-means puis **OR-Tools** | OR-Tools : 206 km avec 3 conducteurs, contre 217 km (k-means) et 233 km en 15,8 h (1re version) |
+| 9 | Industrialisation | 11 tests, intégration continue, dépendances figées, documentation |
+
+### Étape 1 : un Random Forest sur les poubelles connectées de Wyndham
+Première question posée à l'IA : « cette poubelle sera-t-elle pleine demain ? ». Les données : 33 poubelles connectées de Wyndham (Australie), une mesure par jour de 2018 à 2021.
+
+Le Random Forest annonçait **65 % des poubelles pleines anticipées**, contre 38 % pour une règle sans IA (« ≥ 60 % »). Les tournées étaient calculées par « plus proche voisin » à vol d'oiseau, avec **−29 % de km** annoncés.
+
+### Étape 2 : la distance en blocs (Manhattan)
+En ville, on ne roule pas en ligne droite : on contourne des blocs. On a donc remplacé le vol d'oiseau par la distance de Manhattan, puis comparé les deux à la **vraie distance routière** (OSRM, OpenStreetMap).
+
+Ce qu'on a trouvé :
+- l'intuition était bonne : la vraie route est **1,6 à 1,8 fois** plus longue que le vol d'oiseau ;
+- mais les blocs ne donnent **pas** de meilleures tournées (+51 % à Werribee, +164 % à Point Cook par rapport à la meilleure tournée) ;
+- ce qui marche, c'est la **vraie distance routière**, avec des tournées **19 à 40 % plus courtes** qu'avec l'ancienne méthode.
+
+![Quelle distance pour calculer la tournée ?](ia/resultats/wyndham_distances.png)
+
+### Étape 3 : Random Forest + régression logistique, comparés honnêtement
+On a ajouté une régression logistique et tracé les **courbes précision-rappel** au lieu de comparer un seul point. Surprise : une règle sans IA, « ≥ 40 % », obtenait **exactement le même score** que notre Random Forest (précision 0,36, rappel 0,66). Le « 65 % contre 38 % » venait simplement d'un seuil de décision différent.
+
+**Leçon :** on compare toujours à risque égal, ou sur toute la courbe, et contre plusieurs références sans IA.
+
+![Le RF de la 1re version tombe au même endroit qu'une règle simple](ia/resultats/wyndham_precision_rappel.png)
+
+On a aussi mis en place la **validation walk-forward** : on n'entraîne que sur le passé, puis on teste sur la période suivante. Le Random Forest réglé ainsi passe de 0,41 à 0,45 de PR-AUC.
+
+### Étape 4 : « et si le Gradient Boosting était meilleur ? »
+Avec de nouvelles variables (vitesse de remplissage, moyenne sur 7 jours, poubelle jumelle), le **Gradient Boosting** devient le meilleur modèle (PR-AUC 0,46, contre 0,40 pour la régression logistique et 0,41 pour le RF).
+
+![Chaque étape de modélisation sur Wyndham](ia/resultats/wyndham_modeles.png)
+
+Mais le gain restait **modeste**. En plus, avec un dépôt réaliste, les −29 % de km tombaient à **−3 %**. Le problème ne venait plus du modèle mais des **données**.
+
+### Étape 5 : changer de dataset
+| Limite de Wyndham | Cap Atlantique |
+|---|---|
+| 33 poubelles | ~490 points, **380 000 collectes** |
+| 2018-2021 | **2016 → mars 2026** (avant, pendant et après le COVID) |
+| Débordements jamais observés (vidées dès l'alerte) | **Débordements réels** (0,8 % des collectes) |
+| 2 zones piétonnes de 200 à 400 m : pas de vraies tournées | **15 communes** sur environ 30 km |
+| Australie | **France**, comme notre client |
+
+Et un constat qui justifie tout le projet : **en 2025, 58 % des passages ont trouvé un conteneur à moitié vide ou moins.**
+
+### Étape 6 : le Gradient Boosting sur des données réelles françaises
+Nouvelle question : avant chaque passage prévu, **quel remplissage va-t-on trouver ?** Résultat : **−17 % d'erreur** par rapport à la meilleure méthode sans IA (le Random Forest fait −14 %), et la qualité reste stable d'une année à l'autre en walk-forward.
+
+![Gradient Boosting : repérer les points pleins + variables utiles](ia/resultats/gradient_boosting.png)
+
+### Étape 7 : décider à risque égal
+L'IA décide quels passages sauter. À économie égale, elle provoque **2 à 3 fois moins de débordements en plus** que les méthodes sans IA. Le seuil retenu donne **8 % de passages en moins** (environ 1 900 par an) pour +0,1 point de débordements.
+
+![Économies contre débordements](ia/resultats/simulation_sauts.png)
+
+### Étape 8 : répartir les points entre les conducteurs
+On a d'abord découpé la carte en zones (**k-means**, une zone par conducteur), puis calculé l'itinéraire de chaque zone. **OR-Tools** (Google) fait la répartition et l'itinéraire en même temps, en respectant la durée de la journée et les priorités. Résultat : **206 km au lieu de 217 km**, avec des journées mieux équilibrées. La 1re version (un seul camion, plus proche voisin) faisait 233 km en **15,8 h**, impossible en une journée.
+
+![k-means puis itinéraire contre OR-Tools](ia/resultats/tournees_2025-08-12_verre_kmeans_vs_ortools.png)
+
+![Tournées du 12/08/2025 : points obligatoires, reportés par l'IA, 3 conducteurs](ia/resultats/tournees_2025-08-12_verre.png)
+
+### Étape 9 : rendre le projet solide
+- **11 tests** automatiques (`python -m pytest ia/tests`) : pas de fuite du futur, simulation, tournées ;
+- **intégration continue** GitHub Actions ;
+- dépendances figées ;
+- documentation complète : `ia/README.md` et `NOTES_ORAL.md` ;
+- stack **100 % gratuite et open source**.
+
+---
+
 ## 1. Les bases de données (Partie IoT : « trouver et justifier une base en ligne »)
 
 ### Étape 1 : Wyndham, des capteurs (Australie)
@@ -123,24 +205,6 @@ et la vitesse récente. L'importance est calculée par permutation.
 - Il devine le niveau de remplissage exact **1 fois sur 2** (49 %, contre 40 % sans IA), et **à 1 niveau près 94 fois sur 100**.
 - Quand il annonce « sera plein », il a raison **1 fois sur 2** et repère **43 % des points pleins**. Sans IA, on n'en repère que **10 %**.
 - Quand il décide de **sauter un passage** (≈ 7 à 8 % des passages), c'est **sans débordement environ 99 fois sur 100**. Pour la même économie, la meilleure méthode sans IA provoque **3,4 fois plus** de débordements en plus.
-
-### En images
-
-**1. Avant : la 1re version ne faisait pas mieux qu'une règle simple.** Le Random Forest (point bleu) et la règle « ≥ 40 % » sans IA (carré noir) tombent au même endroit. Il faut comparer des courbes, pas des points.
-
-![Courbe précision-rappel Wyndham](ia/resultats/wyndham_precision_rappel.png)
-
-**2. Maintenant : le Gradient Boosting repère beaucoup mieux les points qui seront pleins** que la meilleure méthode sans IA (PR-AUC 0,44 contre 0,31). La variable la plus utile est le délai depuis le dernier passage.
-
-![Gradient Boosting : précision-rappel et importance des variables](ia/resultats/gradient_boosting.png)
-
-**3. À économie égale, l'IA déborde moins.** Pour un même pourcentage de passages sautés, le Gradient Boosting (en bleu) provoque moins de débordements que les méthodes sans IA. La ligne pointillée (oracle) est la limite théorique.
-
-![Économies contre débordements](ia/resultats/simulation_sauts.png)
-
-**4. Les tournées du 12/08/2025** (verre) : 3 conducteurs, 206 km, au plus 5,8 h chacun. Les points gris sont reportés par l'IA, le point entouré est obligatoire.
-
-![Carte des tournées OR-Tools](ia/resultats/tournees_2025-08-12_verre.png)
 
 ### Économies à risque égal (`ia/03_simulation.py`)
 | Passages sautés | Moyenne du point (sans IA) | **Gradient Boosting** | Oracle (limite) |

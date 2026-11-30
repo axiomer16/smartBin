@@ -76,6 +76,12 @@ Avec un seul conducteur de moins, OR-Tools tient les 7 h en laissant 3 points pe
 
 ![Carte des tournées OR-Tools](resultats/tournees_2025-08-12_verre.png)
 
+**5. k-means puis itinéraire contre OR-Tools** : 217 km contre 206 km, avec les mêmes points et les mêmes conducteurs.
+
+![k-means contre OR-Tools](resultats/tournees_2025-08-12_verre_kmeans_vs_ortools.png)
+
+Toute l'évolution du projet, étape par étape, est racontée dans le [README principal](../README.md).
+
 ## Installation et exécution
 
 ```

@@ -85,8 +85,8 @@ ligne("Ancien projet : 1 camion, plus proche voisin, tout", [plus_proche_voisin(
 k_tout = nb_conducteurs_minimal(dist, duree, service, LIMITE, noeuds=tous)
 ligne(f"Sans IA : tous les passages, OR-Tools", resoudre_vrp(dist, duree, service, k_tout, LIMITE, noeuds=tous), len(tous))
 k = a.conducteurs or nb_conducteurs_minimal(dist, duree, service, LIMITE, noeuds=a_visiter)
-ligne(f"IA + k-means ({k} zones) puis itinéraire", kmeans_puis_itineraire(dist, duree, service, latlon, a_visiter, k),
-      len(a_visiter))
+tours_km = kmeans_puis_itineraire(dist, duree, service, latlon, a_visiter, k)
+bilan_km = ligne(f"IA + k-means ({k} zones) puis itinéraire", tours_km, len(a_visiter))
 tours = resoudre_vrp(dist, duree, service, k, LIMITE, noeuds=a_visiter, obligatoires=oblig, penalites=penal, secondes=30)
 if tours is None:
     raise SystemExit("Impossible : même les points obligatoires ne tiennent pas dans la journée. Ajouter un conducteur.")
@@ -144,4 +144,26 @@ ax.set_title(f"Tournées du {a.date} — {a.flux} — {sum(b['km'] for b in fina
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=1, fontsize=8, frameon=False)
 fig.tight_layout()
 fig.savefig(RESULTATS / f"{nom_f}.png", dpi=150, facecolor=FOND)
-print(f"\nTournées enregistrées : {RESULTATS / (nom_f + '.json')} (+ carte .png)")
+# 6. Figure : k-means puis itinéraire vs OR-Tools (mêmes points, mêmes conducteurs)
+fig, axes = plt.subplots(1, 2, figsize=(12, 6.5), facecolor=FOND)
+for ax, (titre_f, tt, bb) in zip(axes, [("k-means puis itinéraire", tours_km, bilan_km), ("OR-Tools", tours, final)]):
+    ax.set_facecolor(FOND)
+    for c, (r, b) in enumerate(zip(tt, bb)):
+        if len(r) <= 2:
+            continue
+        coul = COULEURS[c % len(COULEURS)]
+        ax.plot(latlon[r, 1], latlon[r, 0], "-", color=coul, lw=1.5, zorder=1)
+        ax.scatter(latlon[r[1:-1], 1], latlon[r[1:-1], 0], s=34, color=coul, edgecolor=FOND, linewidth=1.5, zorder=2,
+                   label=f"conducteur {c + 1} : {b['km']:.0f} km, {b['heures']:.1f} h")
+    ax.scatter(DEPOT[1], DEPOT[0], marker="s", s=90, color=ENCRE, edgecolor=FOND, linewidth=2, zorder=3, label="dépôt")
+    ax.set_aspect(1 / math.cos(math.radians(DEPOT[0])))
+    ax.set_xticks([]), ax.set_yticks([])
+    for s_ in ax.spines.values():
+        s_.set_color(GRILLE)
+    ax.set_title(f"{titre_f} : {sum(b['km'] for b in bb):.0f} km au total", fontsize=11, color=ENCRE)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2, fontsize=8.5, frameon=False)
+fig.suptitle(f"{a.date}, {a.flux} : {len(a_visiter)} points, {k} conducteurs "
+             "(tracés en ligne droite, distances calculées sur la route)", color=ENCRE2, fontsize=10)
+fig.tight_layout()
+fig.savefig(RESULTATS / f"{nom_f}_kmeans_vs_ortools.png", dpi=150, facecolor=FOND)
+print(f"\nTournées enregistrées : {RESULTATS / (nom_f + '.json')} (+ cartes .png)")
