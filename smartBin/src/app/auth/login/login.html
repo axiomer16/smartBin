@@ -1,0 +1,99 @@
+<main class="page">
+  <span class="blob blob--one" aria-hidden="true"></span>
+  <span class="blob blob--two" aria-hidden="true"></span>
+
+  <section class="card" aria-labelledby="login-title">
+    <header class="brand">
+      <span class="brand__name">Smart<strong>Bin</strong></span>
+    </header>
+
+    <div class="intro">
+      <h1 id="login-title">Bienvenue&nbsp;!</h1>
+      <p>Connectez-vous pour accéder à votre espace de gestion des collectes.</p>
+    </div>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <!-- Email -->
+      <div class="field" [class.field--error]="hasError('email')">
+        <label for="email">Email</label>
+        <div class="control">
+          <svg class="control__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
+          <input id="email" type="email" formControlName="email"
+                 placeholder="exemple@smartbin.com"
+                 autocomplete="username"
+                 [attr.aria-invalid]="hasError('email')" aria-describedby="email-error" />
+        </div>
+        @if (hasError('email')) {
+          <p class="error" id="email-error" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+            @if (form.controls.email.hasError('required')) {
+              L'email est obligatoire.
+            } @else {
+              L'email doit être au format nom&#64;domaine.com
+            }
+          </p>
+        }
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="field" [class.field--error]="hasError('password')">
+        <label for="password">Mot de passe</label>
+        <div class="control">
+          <svg class="control__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+          </svg>
+          <input id="password" formControlName="password"
+                 [type]="showPassword() ? 'text' : 'password'"
+                 placeholder="Saisissez votre mot de passe"
+                 autocomplete="current-password"
+                 [attr.aria-invalid]="hasError('password')" aria-describedby="password-error" />
+          <button type="button" class="toggle" (click)="togglePassword()"
+                  [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  [attr.aria-pressed]="showPassword()">
+            @if (showPassword()) {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3l18 18M10.6 6.2A9.7 9.7 0 0 1 12 6c5 0 8.5 4 9.5 6a13 13 0 0 1-2.7 3.4M6.6 7.6A13 13 0 0 0 2.5 12c1 2 4.5 6 9.5 6a9.6 9.6 0 0 0 4.4-1.1" />
+                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6s-8.5-4-9.5-6Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            }
+          </button>
+        </div>
+        @if (hasError('password')) {
+          <p class="error" id="password-error" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+            Le mot de passe est obligatoire.
+          </p>
+        }
+      </div>
+
+      @if (loginError()) {
+        <p class="error error--form" role="alert">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+          {{ loginError() }}
+        </p>
+      }
+
+      <button type="submit" class="submit">
+        <span>Se connecter</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </button>
+    </form>
+
+    <p class="switch">
+      Pas encore de compte&nbsp;? <a routerLink="/auth/register">Créer un compte</a>
+    </p>
+
+    <footer class="card__footer">
+      Projet MFSN 2026/2027 UTT
+    </footer>
+  </section>
+</main>

@@ -1,0 +1,169 @@
+<main class="page">
+  <span class="blob blob--one" aria-hidden="true"></span>
+  <span class="blob blob--two" aria-hidden="true"></span>
+
+  <section class="card" aria-labelledby="register-title">
+    <header class="brand">
+      <span class="brand__name">Smart<strong>Bin</strong></span>
+    </header>
+
+    <div class="intro">
+      <h1 id="register-title">Créer un compte </h1>
+      <p>Renseignez vos informations pour rejoindre SmartBin.</p>
+    </div>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <!-- Nom et prénom -->
+      <div class="field-row">
+        <div class="field" [class.field--error]="hasError('nom')">
+          <label for="nom">Nom</label>
+          <div class="control">
+            <svg class="control__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c1.2-3.6 4.3-5.5 8-5.5s6.8 1.9 8 5.5" />
+            </svg>
+            <input id="nom" type="text" formControlName="nom"
+                   placeholder="Votre nom"
+                   autocomplete="family-name"
+                   [attr.aria-invalid]="hasError('nom')" aria-describedby="nom-error" />
+          </div>
+          @if (hasError('nom')) {
+            <p class="error" id="nom-error" role="alert">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+              Le nom est obligatoire.
+            </p>
+          }
+        </div>
+
+        <div class="field" [class.field--error]="hasError('prenom')">
+          <label for="prenom">Prénom</label>
+          <div class="control">
+            <svg class="control__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c1.2-3.6 4.3-5.5 8-5.5s6.8 1.9 8 5.5" />
+            </svg>
+            <input id="prenom" type="text" formControlName="prenom"
+                   placeholder="Votre prénom"
+                   autocomplete="given-name"
+                   [attr.aria-invalid]="hasError('prenom')" aria-describedby="prenom-error" />
+          </div>
+          @if (hasError('prenom')) {
+            <p class="error" id="prenom-error" role="alert">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+              Le prénom est obligatoire.
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="field" [class.field--error]="hasError('email')">
+        <label for="email">Email</label>
+        <div class="control">
+          <svg class="control__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
+          <input id="email" type="email" formControlName="email"
+                 placeholder="exemple@smartbin.com"
+                 autocomplete="email"
+                 [attr.aria-invalid]="hasError('email')" aria-describedby="email-error" />
+        </div>
+        @if (hasError('email')) {
+          <p class="error" id="email-error" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+            @if (form.controls.email.hasError('required')) {
+              L'email est obligatoire.
+            } @else {
+              L'email doit être au format nom&#64;domaine.com
+            }
+          </p>
+        }
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="field" [class.field--error]="hasError('password')">
+        <label for="password">Mot de passe</label>
+        <div class="control">
+          <svg class="control__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+          </svg>
+          <input id="password" formControlName="password"
+                 [type]="showPassword() ? 'text' : 'password'"
+                 placeholder="Choisissez un mot de passe"
+                 autocomplete="new-password"
+                 [attr.aria-invalid]="hasError('password')" aria-describedby="password-error" />
+          <button type="button" class="toggle" (click)="togglePassword()"
+                  [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  [attr.aria-pressed]="showPassword()">
+            @if (showPassword()) {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3l18 18M10.6 6.2A9.7 9.7 0 0 1 12 6c5 0 8.5 4 9.5 6a13 13 0 0 1-2.7 3.4M6.6 7.6A13 13 0 0 0 2.5 12c1 2 4.5 6 9.5 6a9.6 9.6 0 0 0 4.4-1.1" />
+                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6s-8.5-4-9.5-6Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            }
+          </button>
+        </div>
+        @if (hasError('password')) {
+          <p class="error" id="password-error" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+            Le mot de passe est obligatoire.
+          </p>
+        }
+      </div>
+
+      <!-- Confirmation -->
+      <div class="field" [class.field--error]="hasError('confirmPassword')">
+        <label for="confirmPassword">Confirmer le mot de passe</label>
+        <div class="control">
+          <svg class="control__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+            <path d="m9.5 15.5 1.8 1.8 3.2-3.3" />
+          </svg>
+          <input id="confirmPassword" formControlName="confirmPassword"
+                 [type]="showPassword() ? 'text' : 'password'"
+                 placeholder="Saisissez-le à nouveau"
+                 autocomplete="new-password"
+                 [attr.aria-invalid]="hasError('confirmPassword')" aria-describedby="confirm-error" />
+        </div>
+        @if (hasError('confirmPassword')) {
+          <p class="error" id="confirm-error" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+            @if (form.controls.confirmPassword.hasError('required')) {
+              Veuillez confirmer le mot de passe.
+            } @else {
+              Les mots de passe ne correspondent pas.
+            }
+          </p>
+        }
+      </div>
+
+      @if (registerError()) {
+        <p class="error error--form" role="alert">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+          {{ registerError() }}
+        </p>
+      }
+
+      <button type="submit" class="submit">
+        <span>Créer mon compte</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </button>
+    </form>
+
+    <p class="switch">
+      Déjà un compte&nbsp;? <a routerLink="/auth/login">Se connecter</a>
+    </p>
+
+    <footer class="card__footer">
+      Projet MFSN 2026/2027 UTT
+    </footer>
+  </section>
+</main>
