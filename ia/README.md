@@ -58,6 +58,24 @@ C'est la limite théorique.
 Avec un seul conducteur de moins, OR-Tools tient les 7 h en laissant 3 points peu remplis
 (1,6/5 prévu en moyenne). Le découpage k-means, lui, dépasse : 8,0 h.
 
+## En images
+
+**1. Avant : la 1re version ne faisait pas mieux qu'une règle simple.** Le Random Forest (point bleu) et la règle « ≥ 40 % » sans IA (carré noir) tombent au même endroit. Il faut comparer des courbes, pas des points.
+
+![Courbe précision-rappel Wyndham](resultats/wyndham_precision_rappel.png)
+
+**2. Maintenant : le Gradient Boosting repère beaucoup mieux les points qui seront pleins** que la meilleure méthode sans IA (PR-AUC 0,44 contre 0,31). La variable la plus utile est le délai depuis le dernier passage.
+
+![Gradient Boosting : précision-rappel et importance des variables](resultats/gradient_boosting.png)
+
+**3. À économie égale, l'IA déborde moins.** Pour un même pourcentage de passages sautés, le Gradient Boosting (en bleu) provoque moins de débordements que les méthodes sans IA. La ligne pointillée (oracle) est la limite théorique.
+
+![Économies contre débordements](resultats/simulation_sauts.png)
+
+**4. Les tournées du 12/08/2025** (verre) : 3 conducteurs, 206 km, au plus 5,8 h chacun. Les points gris sont reportés par l'IA, le point entouré est obligatoire.
+
+![Carte des tournées OR-Tools](resultats/tournees_2025-08-12_verre.png)
+
 ## Installation et exécution
 
 ```

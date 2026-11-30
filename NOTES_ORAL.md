@@ -124,6 +124,24 @@ et la vitesse récente. L'importance est calculée par permutation.
 - Quand il annonce « sera plein », il a raison **1 fois sur 2** et repère **43 % des points pleins**. Sans IA, on n'en repère que **10 %**.
 - Quand il décide de **sauter un passage** (≈ 7 à 8 % des passages), c'est **sans débordement environ 99 fois sur 100**. Pour la même économie, la meilleure méthode sans IA provoque **3,4 fois plus** de débordements en plus.
 
+### En images
+
+**1. Avant : la 1re version ne faisait pas mieux qu'une règle simple.** Le Random Forest (point bleu) et la règle « ≥ 40 % » sans IA (carré noir) tombent au même endroit. Il faut comparer des courbes, pas des points.
+
+![Courbe précision-rappel Wyndham](ia/resultats/wyndham_precision_rappel.png)
+
+**2. Maintenant : le Gradient Boosting repère beaucoup mieux les points qui seront pleins** que la meilleure méthode sans IA (PR-AUC 0,44 contre 0,31). La variable la plus utile est le délai depuis le dernier passage.
+
+![Gradient Boosting : précision-rappel et importance des variables](ia/resultats/gradient_boosting.png)
+
+**3. À économie égale, l'IA déborde moins.** Pour un même pourcentage de passages sautés, le Gradient Boosting (en bleu) provoque moins de débordements que les méthodes sans IA. La ligne pointillée (oracle) est la limite théorique.
+
+![Économies contre débordements](ia/resultats/simulation_sauts.png)
+
+**4. Les tournées du 12/08/2025** (verre) : 3 conducteurs, 206 km, au plus 5,8 h chacun. Les points gris sont reportés par l'IA, le point entouré est obligatoire.
+
+![Carte des tournées OR-Tools](ia/resultats/tournees_2025-08-12_verre.png)
+
 ### Économies à risque égal (`ia/03_simulation.py`)
 | Passages sautés | Moyenne du point (sans IA) | **Gradient Boosting** | Oracle (limite) |
 |---|---|---|---|
