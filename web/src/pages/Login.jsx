@@ -20,7 +20,7 @@ export default function Login() {
 
       // Affichage différent selon le rôle
       if (data.role === "admin") navigate("/admin");
-      else navigate("/driver");
+      else if (data.role === "driver") navigate("/driver");
     } catch (err) {
       setError(err.message || "Impossible de joindre le serveur");
     } finally {

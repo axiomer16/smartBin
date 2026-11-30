@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Layout from "./components/Layout";
+import DriverLayout from "./components/driver_comp/DriverLayout";
 import Login from "./pages/Login";
 
 import Dashboard from "./pages/Dashboard";
@@ -10,12 +11,10 @@ import Conteneurs from "./pages/Conteneurs";
 import Equipe from "./pages/Equipe";
 import Camions from "./pages/Camions";
 
-// Page chauffeur provisoire (on fera la vraie version plus tard)
-function DriverPage() {
-  return <h1>Espace chauffeur</h1>;
-}
+import DriverHome from "./pages/driver_pages/DriverHome";
+import DriverTours from "./pages/driver_pages/DriverTours";
+import DriverMap from "./pages/driver_pages/DriverMap";
 
-// Garde : vérifie qu'un utilisateur est connecté et qu'il a le bon rôle
 function Protected({ role, children }) {
   const user = JSON.parse(localStorage.getItem("user") || "null");
   if (!user) return <Navigate to="/login" replace />;
@@ -26,20 +25,9 @@ function Protected({ role, children }) {
 export default function App() {
   return (
     <Routes>
-      {/* Page publique */}
       <Route path="/login" element={<Login />} />
 
-      {/* Espace chauffeur */}
-      <Route
-        path="/driver"
-        element={
-          <Protected role="driver">
-            <DriverPage />
-          </Protected>
-        }
-      />
-
-      {/* Espace admin : ton Layout actuel, protégé */}
+      {/* Espace admin */}
       <Route
         path="/admin"
         element={
@@ -56,7 +44,20 @@ export default function App() {
         <Route path="camions" element={<Camions />} />
       </Route>
 
-      {/* Toute adresse inconnue renvoie vers la connexion */}
+      {/* Espace chauffeur */}
+      <Route
+        path="/driver"
+        element={
+          <Protected role="driver">
+            <DriverLayout />
+          </Protected>
+        }
+      >
+        <Route index element={<DriverHome />} />
+        <Route path="tournees" element={<DriverTours />} />
+        <Route path="carte" element={<DriverMap />} />
+      </Route>
+
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );

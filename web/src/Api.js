@@ -20,6 +20,7 @@ export async function login(username, password) {
   if (username === "admin" && password === "admin123")
     return { role: "admin", username };
   if (username === "chauffeur" && password === "driver123")
-    return { role: "driver", username };
+    return { role: "driver", username};
   throw new Error("Identifiants invalides");
 }
+

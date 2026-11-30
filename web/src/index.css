@@ -35,3 +35,129 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #222; background: #
 
 /* ----- Bouton ----- */
 .bouton { background: #3d7a5f; color: white; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; margin-bottom: 12px; }
+
+/* ===== Layout chauffeur ===== */
+
+.driver-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f6f5;
+}
+
+.driver-sidebar {
+  width: 220px;
+  background: #1f3b2f;
+  color: #dfe8e3;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.driver-sidebar-brand {
+  padding: 22px 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.driver-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+  flex: 1;
+}
+
+.driver-sidebar-link {
+  padding: 13px 24px;
+  color: #dfe8e3;
+  text-decoration: none;
+  font-size: 1rem;
+  transition: background 0.15s;
+}
+
+.driver-sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.driver-sidebar-link.active {
+  background: #3e7d5c;
+  color: #ffffff;
+}
+
+.driver-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.driver-header {
+  height: 64px;
+  background: #ffffff;
+  border-bottom: 1px solid #e3e9e6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+}
+
+.driver-header-title {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #1f2a24;
+}
+
+
+.driver-header-user {
+  color: #4f5d55;
+}
+
+.driver-logout {
+  padding: 7px 14px;
+  border: 1px solid #cfd8d3;
+  background: #ffffff;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #1f2a24;
+}
+
+.driver-logout:hover {
+  background: #f4f6f5;
+}
+
+.driver-content {
+  padding: 28px;
+  flex: 1;
+}
+
+.driver-truck-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px;
+  background: #ffffff;
+  padding: 20px 24px;
+  border-radius: 12px;
+  border-left: 6px solid #3e7d5c;
+}
+
+
+.driver-todo-dot {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px;
+  background: #ffffff;
+  padding: 20px 24px;
+  border-radius: 12px;
+  border-left: 6px solid #3e7d5c;
+}
+
+.driver-empty {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px;
+  background: #ffffff;
+  padding: 20px 24px;
+  border-radius: 12px;
+  border-left: 6px solid #3e7d5c;
+}
