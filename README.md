@@ -9,14 +9,19 @@ Projet d'école d'ingénieur visant à optimiser les tournées de collecte des d
 ## Le modèle en clair : combien de fois il a raison ?
 
 **Avant : 1re version (Random Forest, capteurs Wyndham)**
-- Quand il dit « pleine demain », il a raison **1 fois sur 3** (36 %).
-- Il repère **2 poubelles pleines sur 3** (63 %).
-- … mais une simple règle « ≥ 40 % », sans IA, fait exactement la même chose.
+- Quand il dit « pleine demain », il a raison **1 fois sur 3** (36 %) et repère **2 poubelles pleines sur 3** (63 %).
+- Une simple règle « ≥ 40 % », sans IA : **36 %** et **66 %**.
+- Mêmes chiffres des deux côtés : **l'IA n'apportait rien**.
 
 **Maintenant : version actuelle (Gradient Boosting, Cap Atlantique, test 2024-2026)**
 - Il devine le niveau de remplissage exact **1 fois sur 2** (49 %, contre 40 % sans IA), et **à 1 niveau près 94 fois sur 100**.
-- Quand il annonce « sera plein », il a raison **1 fois sur 2** et repère **43 % des points pleins**. Sans IA, on n'en repère que **10 %**.
+- Quand il annonce « sera plein », il a raison **45 %** du temps (sans IA : 40 %) et repère **43 % des points pleins** (sans IA : 10 %) : **meilleur sur les deux chiffres à la fois**, là où le Random Forest gagnait sur l'un et perdait sur l'autre.
 - Quand il décide de **sauter un passage** (≈ 7 à 8 % des passages), c'est **sans débordement environ 99 fois sur 100**. Pour la même économie, la meilleure méthode sans IA provoque **3,4 fois plus** de débordements en plus.
+
+> **Pourquoi la méthode sans IA était si forte avant et si faible maintenant ?** Ce n'est pas la même.
+> À Wyndham, un capteur mesure le remplissage **chaque jour** : « déjà à 40 % aujourd'hui » suffit presque à
+> prédire demain. À Cap Atlantique, on ne connaît le remplissage qu'au **dernier passage**, parfois plusieurs
+> jours avant : une règle simple ne suit plus, et le modèle apporte vraiment quelque chose.
 
 ## Notre évolution : comment on en est arrivés là
 

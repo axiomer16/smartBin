@@ -21,3 +21,6 @@ osrm/
 # exceptions à « *.csv » : jeux préparés et tableaux de résultats versionnés
 !ia/data/*.csv
 !ia/resultats/*.csv
+# sorties régénérées à chaque lancement, inutiles dans le dépôt
+ia/resultats/random_forest.png
+ia/resultats/simulation_sauts.csv
